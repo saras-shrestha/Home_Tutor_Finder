@@ -221,7 +221,7 @@ def tutor_review(request, id):
             tutor_verification_status=1 # for approval notification
         if status == "rejected":
             tutor.verification_status = 2
-            tutor.current_step = 6
+            # tutor.current_step = 6
             tutor.profile_completed=False
             rejection_reason = request.POST.get("rejection_reason").strip()
             tutor.rejection_reason = rejection_reason
@@ -233,25 +233,26 @@ def tutor_review(request, id):
             tutor.save()
             return redirect("tutors_approval")
         tutor.save()
-        # Notify admins only on the first completion
+        # Notify tutor if profile approved
         if tutor_verification_status==1:
             create_notification(
                 title="Your Profile has been approved.",
                 message="Now you can add the grades, subjects, teaching fees and availability. Please add the details.",
+                notification_type="tutor_approved",
+                sender=request.user,
+                recipient=tutor.user,
+                link=reverse("teaching_fees") 
+            )
+        # Notify tutor if profile rejected
+        if tutor_verification_status==2:
+            create_notification(
+                title="Your Profile has been rejected.",
+                message=f"Reason: {tutor.rejection_reason}. Please review your profile.",
                 notification_type="tutor_rejected",
                 sender=request.user,
                 recipient=tutor.user,
-                link=reverse("tutor_approved") 
+                link=reverse("my_tutor_profile") 
             )
-        if tutor_verification_status==2:
-                    create_notification(
-                        title="Your Profile has been rejected.",
-                        message=f"Reason: {tutor.rejection_reason}. Please review your profile.",
-                        notification_type="tutor_approved",
-                        sender=request.user,
-                        recipient=tutor.user,
-                        link=reverse("my_tutor_profile") 
-                    )
 
         # return redirect("tutors_list")
         return redirect("tutors_approval")
@@ -264,17 +265,37 @@ def tutor_review(request, id):
 def tutor_info(request, id):
     tutor=get_object_or_404(TutorProfile, id=id)
     if request.method == "POST":
-            status=request.POST.get("decision")
-            if status == "reactivate":
-                tutor.user.is_active = True
-                
-            if status == "suspended":
-                tutor.user.is_active = False                
-                suspension_reason = request.POST.get("suspension_reason")
-                tutor.suspension_reason = suspension_reason
-            tutor.user.save()
-            tutor.save()
-            return redirect("tutors_list")
+        status=request.POST.get("decision")
+        if status == "reactivate":
+            tutor.user.is_active = True
+            
+        if status == "suspended":
+            tutor.user.is_active = False                
+            suspension_reason = request.POST.get("suspension_reason")
+            tutor.suspension_reason = suspension_reason
+        tutor.user.save()
+        tutor.save()
+        # Notify tutor if profile reactivated
+        if tutor.user.is_active==True:
+            create_notification(
+                title="Your Profile has been Reactivated.",
+                message="Now you can continue using your account.",
+                notification_type="tutor_reactivated",
+                sender=request.user,
+                recipient=tutor.user,
+                link=reverse("tutor_dashboard") 
+            )
+        # Notify tutor if profile suspended
+        if tutor.user.is_active==False:
+            create_notification(
+                title="Your Profile has been suspended.",
+                message=f"Reason: {tutor.suspension_reason}.",
+                notification_type="tutor_suspended",
+                sender=request.user,
+                recipient=tutor.user,
+                # link=reverse("") 
+            )
+        return redirect("tutors_list")
     context={
         "tutor":tutor
     }

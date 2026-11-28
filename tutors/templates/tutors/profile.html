@@ -273,15 +273,10 @@
                                                 </div>
                                                 <div class="profile-picture-area">                                          
                                                     <div class="profile-picture">
-                                                        {% if tutor.profile_picture %}
-                                                            <img id="profilePreview"
-                                                                src="{{ tutor.profile_picture.url }}"
-                                                                alt="Profile Picture">
-                                                        {% else %}
                                                         <img id="profilePreview"
-                                                            src="{% static 'assets/images/profile/profile.png' %}"
+                                                            src="{% if tutor.profile_picture %}{{ tutor.profile_picture.url }}{% else %}{% static 'assets/images/profile/profile.png' %}{% endif %}"
+                                                            data-default="{% static 'assets/images/profile/profile.png' %}"
                                                             alt="Profile Picture">
-                                                        {% endif %}
                                                     </div>
 
                                                     <div class="picture-info">
@@ -726,7 +721,7 @@
                                                     <div class="certificate-picture">
                                                         <img id="certificatePreview"
                                                                         src="{% if tutor.certificate %}{{ tutor.certificate.url }}{% else %}{% static 'assets/images/profile/profile.png' %}{% endif %}"
-                                                                        data-default="{% static 'assets/images/profile/profile.png' %}"
+                                                                        data-default="{% static 'assets/images/profile/document.png' %}"
                                                                         alt="Certificate">
                                                     </div>
 
@@ -781,15 +776,11 @@
                                                 </label>
                                                  <div class="cv-picture-area">                                          
                                                     <div class="cv-picture">
-                                                        {% if tutor.cv %}
-                                                            <img id="cvPreview"
-                                                                src="{{ tutor.cv.url }}"
-                                                                alt="CV">
-                                                        {% else %}
                                                         <img id="cvPreview"
-                                                            src="{% static 'assets/images/profile/profile.png' %}"
+                                                            src="{% if tutor.cv %}{{ tutor.cv.url }}{% else %}{% static 'assets/images/profile/document.png' %}{% endif %}"
+                                                            data-default="{% static 'assets/images/profile/document.png' %}"
                                                             alt="CV">
-                                                        {% endif %}
+                                                      
                                                     </div>
 
                                                     <div class="cv-info">

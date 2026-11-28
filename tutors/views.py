@@ -1208,7 +1208,22 @@ def my_tutor_profile(request):
         
         if "cv" in request.FILES:
             tutor.cv = request.FILES["cv"]
+        
+        # Check whether this is the first completion
+        first_completion = not tutor.profile_completed
+        tutor.profile_completed = True
         tutor.save()
+        # Notify admins when rejected tutor complete profile
+        if first_completion:
+            if(tutor.verification_status==0 | tutor.verification_status==2):
+                notify_admins(
+                    title="Rejected Tutor Profile Completed",
+                    message=f"{tutor.full_name} has updated their tutor profile. Please review it.",
+                    notification_type="profile_completed",
+                    sender=request.user,
+                    link=reverse("tutors_approval") 
+                )
+
 
         messages.success(request, "Profile updated successfully!")
         return redirect(request.path)

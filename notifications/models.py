@@ -11,6 +11,10 @@ class Notification(models.Model):
         ('tutor_approved', 'Tutor Approved'),
         ('tutor_rejected', 'Tutor Rejected'),
 
+        # Tutor suspension and re-activation
+        ('tutor_suspended', 'Tutor Suspended'),
+        ('tutor_reactivated', 'Tutor Reactivated'),
+
         # Student tutor requests
         ('tutor_request', 'New Tutor Request'),
         ('request_accepted', 'Request Accepted'),

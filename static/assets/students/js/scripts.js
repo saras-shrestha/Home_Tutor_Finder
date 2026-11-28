@@ -92,53 +92,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         profileInput.value = "";
 
-        profilePreview.src = "{% static 'assets/images/profile/faq_man.png' %}";
+        profilePreview.src = profilePreview.dataset.default;;
 
     });
 
-
-    /* Form validation */
-
-    const form =
-        document.getElementById("profileForm");
-
-
-    form.addEventListener("submit", function (event) {
-
-        const fullName =
-            document.getElementById("full_name").value.trim();
-
-        const phone =
-            document.getElementById("phone").value.trim();
-
-
-        if (fullName === "") {
-
-            alert("Please enter your full name.");
-
-            event.preventDefault();
-
-            return;
-        }
-
-        // if (phone !== "" &&
-        //     !/^[0-9]{10}$/.test(phone)) {
-
-        //     alert(
-        //         "Please enter a valid 10-digit phone number."
-        //     );
-
-        //     event.preventDefault();
-
-        //     return;
-        // }
-
-    });
-
-
-   
-
-
+    
     // Preview certificate
     certificateInput.addEventListener("change", function () {
 
@@ -246,10 +204,48 @@ document.addEventListener("DOMContentLoaded", function () {
 
         cvInput.value = "";
 
-        cvPreview.src =
-            "{% static 'assets/images/profile/profile.png' %}";
+        cvPreview.src = cvPreview.dataset.default;;
 
     });
     /* cv part ended */
+
+    /* Form validation */
+
+    const form =
+        document.getElementById("profileForm");
+
+
+    form.addEventListener("submit", function (event) {
+
+        const fullName =
+            document.getElementById("full_name").value.trim();
+
+        const phone =
+            document.getElementById("phone").value.trim();
+
+
+        if (fullName === "") {
+
+            alert("Please enter your full name.");
+
+            event.preventDefault();
+
+            return;
+        }
+
+        // if (phone !== "" &&
+        //     !/^[0-9]{10}$/.test(phone)) {
+
+        //     alert(
+        //         "Please enter a valid 10-digit phone number."
+        //     );
+
+        //     event.preventDefault();
+
+        //     return;
+        // }
+
+    });
+
 
 });

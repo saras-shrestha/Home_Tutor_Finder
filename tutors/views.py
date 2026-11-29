@@ -14,6 +14,9 @@ from django.template.loader import render_to_string
 from django.views.decorators.http import require_POST
 from django.core.exceptions import ValidationError
 from notifications.utils import notify_admins
+from notifications.utils import create_notification
+from django.urls import reverse
+
 
 # Create your views here.
 
@@ -648,6 +651,35 @@ def respond_student_request(request, request_id):
         tutor_request.status = status
         tutor_request.responded_at = timezone.now()
         tutor_request.save()
+        
+
+        # Notifying student for their request
+        # notification part starts
+        # accepted
+        tutor_name = request.user.tutor_profile.full_name
+        if tutor_request.status == "accepted":
+            
+            create_notification(
+                recipient=tutor_request.student.user,
+                sender=request.user,
+                notification_type='request_accepted',
+                title='Your Tutor Request Accepted',
+                message=f"Mr. {tutor_name} accepted your request for {tutor_request.tutor_teaching.grade_subject.grade} - {tutor_request.tutor_teaching.grade_subject.subject}.",
+                link=reverse("tutor_requests"),
+            )   
+
+        # rejected
+        if tutor_request.status == "rejected":
+            
+            create_notification(
+                recipient=tutor_request.student.user,
+                sender=request.user,
+                notification_type='request_rejected',
+                title='Your Tutor Request Rejected',
+                message=f"Mr. {tutor_name} rejected your request for {tutor_request.tutor_teaching.grade_subject.grade} - {tutor_request.tutor_teaching.grade_subject.subject}.",
+                link=reverse("tutor_requests"),
+            )       
+        # notification part ends
 
         messages.success(request, f"Request {status} successfully.")
 
@@ -1088,6 +1120,23 @@ def complete_teaching(request, complete_request_id):
     teaching_request.save(
         update_fields=['status', 'teaching_completed_at']
     )
+
+    # Notifying student for course completion
+    # notification part starts
+    # completed
+    tutor_name = request.user.tutor_profile.full_name
+    if teaching_request.status == "completed":
+        
+        create_notification(
+            recipient=teaching_request.student.user,
+            sender=request.user,
+            notification_type='course_completed',
+            title='Course Completed',
+            message=f"Mr. {tutor_name} has completed teaching you {teaching_request.tutor_teaching.grade_subject.grade} - {teaching_request.tutor_teaching.grade_subject.subject}.",
+            link=reverse("tutor_requests"),
+        )   
+    # notification part ends
+
 
     return JsonResponse({
         'success': True,

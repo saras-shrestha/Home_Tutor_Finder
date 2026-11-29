@@ -186,7 +186,7 @@
                             </div>
                         </div>
                         <div class="text-center">
-                            <a href="{% url 'student_dashboard' %}">
+                            <a href="{% url 'admin_dashboard' %}">
                                 <!--<img class="img-fluid" src="" alt="Logo" /> -->
                                 
                                 <strong>ADME | Tutor Finder</strong>
@@ -220,7 +220,7 @@
                         </ul>
                         <ul class="nav-right">
                             <!--Notifications part starts-->
-                            <li class="header-notification">
+                            <li class="header-notification" id="bell-notification-menu">
 
                                 <a href="#!" class="waves-effect waves-light">
                                     <i class="ti-bell"></i>
@@ -233,7 +233,7 @@
                                 </a>
 
                                 <ul class="show-notification">
-                                    <li>
+                                    <li id="notification-header">
                                         <h6>Notifications</h6>
                                         {% if unread_count > 0 %}
                                             <a href="#!" id="mark-all-read">
@@ -381,6 +381,169 @@
     <!--Notifications-->
     <script>
         $(document).ready(function () {
+            
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let cookie of cookies) {
+                        cookie = cookie.trim();
+                        if (cookie.startsWith(name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            const csrftoken = getCookie('csrftoken');
+
+            function escapeHtml(text) {
+                return $('<div>').text(text || '').html();
+            }
+
+            function formatBadge(count) {
+                return count > 9 ? '9+' : count;
+            }
+            // 1. Auto-fetch new notifications every 10 seconds
+            function fetchNotifications() {
+                $.ajax({
+                    url: "{% url 'fetch_notifications' %}",
+                    type: 'GET',
+                    cache: false, // Prevents browser from caching GET JSON responses
+                    success: function (data) {
+                        console.log("Fetched notifications:", data);
+
+                        const bellLink = $('#bell-notification-menu > a');
+                        const dropdown = $('#bell-notification-menu .show-notification');
+                        const headerLi = $('#notification-header');
+
+                        if (data.unread_count > 0) {
+                            if (bellLink.find('.badge').length) {
+                                bellLink.find('.badge').text(formatBadge(data.unread_count));
+                            } else {
+                                bellLink.append(`<span class="badge bg-c-red">${formatBadge(data.unread_count)}</span>`);
+                            }
+
+                            if ($('#mark-all-read').length === 0) {
+                                headerLi.append(`
+                                    <a href="#!" id="mark-all-read">Mark all as read</a>
+                                    <label class="label label-danger" id="notification-label">${data.unread_count} New</label>
+                                `);
+                            } else {
+                                $('#mark-all-read').show();
+                                $('#notification-label').text(`${data.unread_count} New`).show();
+                            }
+                        } else {
+                            bellLink.find('.badge').remove();
+                            $('#mark-all-read').hide();
+                            $('#notification-label').hide();
+                        }
+
+                        // Remove old items, keep header & footer
+                        dropdown.find('li').not('#notification-header, #view-all-footer').remove();
+
+                        if (data.notifications.length === 0) {
+                            $('#view-all-footer').before(`
+                                <li>
+                                    <div class="media">
+                                        <div class="media-body">
+                                            <p class="notification-msg">No notifications yet.</p>
+                                        </div>
+                                    </div>
+                                </li>
+                            `);
+                        } else {
+                            data.notifications.forEach(function (n) {
+                                const unreadClass = n.is_read ? '' : 'unread-notification';
+                                $('#view-all-footer').before(`
+                                    <li class="waves-effect waves-light ${unreadClass}">
+                                        <a href="${escapeHtml(n.link)}" class="notification-link" data-id="${n.id}">
+                                            <div class="media">
+                                                <div class="media-body">
+                                                    <h5 class="notification-user">${escapeHtml(n.title)}</h5>
+                                                    <p class="notification-msg">${escapeHtml(n.message)}</p>
+                                                    <span class="notification-time">${escapeHtml(n.time_since)}</span>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </li>
+                                `);
+                            });
+                        }
+                    },
+                    error: function (xhr) {
+                        console.error("Notification fetch error:", xhr.status, xhr.responseText);
+                    }
+                });
+            }
+
+            // Poll every 5 seconds
+            setInterval(fetchNotifications, 10000);
+            // 2. Mark individual notification as read (works for both navbar dropdown & all_notifications page)
+            $(document).on('click', '.notification-link', function (e) {
+                e.preventDefault();
+
+                const link = $(this).attr('href');
+                const notificationItem = $(this).closest('li');
+                const notificationId = $(this).data('id');
+
+                if (!notificationId || !notificationItem.hasClass('unread-notification')) {
+                    if (link && link !== '#') window.location.href = link;
+                    return;
+                }
+
+                const readUrl = "{% url 'mark_as_read' 0 %}".replace('/0/', `/${notificationId}/`);
+
+                $.ajax({
+                    url: readUrl,
+                    type: 'POST',
+                    headers: { 'X-CSRFToken': csrftoken },
+                    success: function (response) {
+                        if (response.success) {
+                            notificationItem.removeClass('unread-notification');
+                            $('#bell-notification-menu > a .badge').text(formatBadge(response.unread_count));
+                            $('#notification-label').text(`${response.unread_count} New`);
+
+                            if (response.unread_count === 0) {
+                                $('#bell-notification-menu > a .badge').remove();
+                                $('#notification-label').hide();
+                                $('.mark-all-read-btn').hide();
+                            }
+                        }
+                        if (link && link !== '#') window.location.href = link;
+                    },
+                    error: function () {
+                        if (link && link !== '#') window.location.href = link;
+                    }
+                });
+            });
+
+            // 3. Mark all notifications as read (works for both #mark-all-read and .mark-all-read-btn)
+            $(document).on('click', '#mark-all-read, .mark-all-read-btn', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                $.ajax({
+                    url: "{% url 'mark_all_as_read' %}",
+                    type: 'POST',
+                    headers: { 'X-CSRFToken': csrftoken },
+                    success: function (response) {
+                        if (response.success) {
+                            $('.unread-notification').removeClass('unread-notification');
+                            $('#bell-notification-menu > a .badge').remove();
+                            $('#mark-all-read, .mark-all-read-btn').hide();
+                            $('#notification-label').hide();
+                        }
+                    }
+                });
+            });
+        });
+    </script> 
+
+    {% comment %} <script>
+        $(document).ready(function () {
 
             function getCookie(name) {
                 let cookieValue = null;
@@ -410,8 +573,8 @@
                     type: 'GET',
                     success: function (data) {
                         const bellLink = $('.header-notification > a');
-                        const dropdown = $('.show-notification');
-                        const headerLi = dropdown.find('li:notification-header');
+                        const dropdown = $('.header-notification.show-notification');
+                        const headerLi = $('#notification-header');
 
                         if (data.unread_count > 0) {
                             if (bellLink.find('.badge').length) {
@@ -529,7 +692,7 @@
                 });
             });
         });
-    </script>
+    </script> {% endcomment %}
 </body>
 
 </html>

@@ -18,7 +18,8 @@ from django.views.decorators.http import require_POST
 from django.db import IntegrityError
 from django.db.models import Avg, Count, FloatField, OuterRef, Prefetch, Q, Exists, Value
 from django.db.models.functions import Coalesce
-
+from notifications.utils import create_notification
+from django.urls import reverse
 
 # Create your views here.
 
@@ -656,6 +657,21 @@ def send_tutor_request(request):
             message=message
         )
         messages.success(request, "Tutor request sent successfully!")
+
+        # Notifying tutor for new request
+        # notification part starts
+        student_name = request.user.student_profile.full_name
+
+        create_notification(
+            recipient=tutor_teaching.tutor.user,
+            sender=request.user,
+            notification_type='tutor_request',
+            title='New Tutor Request',
+            message=f"{student_name} sent you a request for {tutor_teaching.grade_subject.grade} - {tutor_teaching.grade_subject.subject}.",
+            link=reverse("pending_request"),
+        )        
+        # notification part ends
+        
     except IntegrityError:
         # Protects against rapid double-clicks on the submit button
         messages.warning(
@@ -664,8 +680,6 @@ def send_tutor_request(request):
         )
 
     return redirect("tutor_requests")
-
-
 
 
 @login_required

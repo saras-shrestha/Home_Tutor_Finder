@@ -224,7 +224,7 @@
                         </ul>
                         <ul class="nav-right">
                             <!--Notifications part starts-->
-                            <li class="header-notification">
+                            <li class="header-notification" id="bell-notification-menu">
 
                                 <a href="#!" class="waves-effect waves-light">
                                     <i class="ti-bell"></i>
@@ -237,8 +237,7 @@
                                 </a>
 
                                 <ul class="show-notification">
-
-                                    <li>
+                                    <li id="notification-header">
                                         <h6>Notifications</h6>
                                         {% if unread_count > 0 %}
                                             <a href="#!" id="mark-all-read">
@@ -401,10 +400,10 @@
     {% block location_map %}
     {% endblock %}
 
-    <!--Notifications-->
+        <!--Notifications-->
     <script>
         $(document).ready(function () {
-
+            
             function getCookie(name) {
                 let cookieValue = null;
                 if (document.cookie && document.cookie !== '') {
@@ -422,19 +421,25 @@
 
             const csrftoken = getCookie('csrftoken');
 
+            function escapeHtml(text) {
+                return $('<div>').text(text || '').html();
+            }
+
             function formatBadge(count) {
                 return count > 9 ? '9+' : count;
             }
-
             // 1. Auto-fetch new notifications every 10 seconds
             function fetchNotifications() {
                 $.ajax({
-                    url: '/notifications/fetch/',
+                    url: "{% url 'fetch_notifications' %}",
                     type: 'GET',
+                    cache: false, // Prevents browser from caching GET JSON responses
                     success: function (data) {
-                        const bellLink = $('.header-notification > a');
-                        const dropdown = $('.show-notification');
-                        const headerLi = dropdown.find('li:first-child');
+                        console.log("Fetched notifications:", data);
+
+                        const bellLink = $('#bell-notification-menu > a');
+                        const dropdown = $('#bell-notification-menu .show-notification');
+                        const headerLi = $('#notification-header');
 
                         if (data.unread_count > 0) {
                             if (bellLink.find('.badge').length) {
@@ -458,8 +463,8 @@
                             $('#notification-label').hide();
                         }
 
-                        // Clear old items while keeping header and footer
-                        dropdown.find('li:not(:first-child):not(#view-all-footer)').remove();
+                        // Remove old items, keep header & footer
+                        dropdown.find('li').not('#notification-header, #view-all-footer').remove();
 
                         if (data.notifications.length === 0) {
                             $('#view-all-footer').before(`
@@ -476,12 +481,12 @@
                                 const unreadClass = n.is_read ? '' : 'unread-notification';
                                 $('#view-all-footer').before(`
                                     <li class="waves-effect waves-light ${unreadClass}">
-                                        <a href="${n.link}" class="notification-link" data-id="${n.id}">
+                                        <a href="${escapeHtml(n.link)}" class="notification-link" data-id="${n.id}">
                                             <div class="media">
                                                 <div class="media-body">
-                                                    <h5 class="notification-user">${n.title}</h5>
-                                                    <p class="notification-msg">${n.message}</p>
-                                                    <span class="notification-time">${n.time_since}</span>
+                                                    <h5 class="notification-user">${escapeHtml(n.title)}</h5>
+                                                    <p class="notification-msg">${escapeHtml(n.message)}</p>
+                                                    <span class="notification-time">${escapeHtml(n.time_since)}</span>
                                                 </div>
                                             </div>
                                         </a>
@@ -489,13 +494,16 @@
                                 `);
                             });
                         }
+                    },
+                    error: function (xhr) {
+                        console.error("Notification fetch error:", xhr.status, xhr.responseText);
                     }
                 });
             }
 
+            // Poll every 5 seconds
             setInterval(fetchNotifications, 10000);
-
-            // 2. Mark individual notification as read
+            // 2. Mark individual notification as read (works for both navbar dropdown & all_notifications page)
             $(document).on('click', '.notification-link', function (e) {
                 e.preventDefault();
 
@@ -508,20 +516,22 @@
                     return;
                 }
 
+                const readUrl = "{% url 'mark_as_read' 0 %}".replace('/0/', `/${notificationId}/`);
+
                 $.ajax({
-                    url: `/notifications/read/${notificationId}/`,
+                    url: readUrl,
                     type: 'POST',
                     headers: { 'X-CSRFToken': csrftoken },
                     success: function (response) {
                         if (response.success) {
                             notificationItem.removeClass('unread-notification');
-                            $('.header-notification .badge').text(formatBadge(response.unread_count));
+                            $('#bell-notification-menu > a .badge').text(formatBadge(response.unread_count));
                             $('#notification-label').text(`${response.unread_count} New`);
 
                             if (response.unread_count === 0) {
-                                $('.header-notification .badge').remove();
+                                $('#bell-notification-menu > a .badge').remove();
                                 $('#notification-label').hide();
-                                $('#mark-all-read').hide();
+                                $('.mark-all-read-btn').hide();
                             }
                         }
                         if (link && link !== '#') window.location.href = link;
@@ -532,27 +542,27 @@
                 });
             });
 
-            // 3. Mark all notifications as read
-            $(document).on('click', '#mark-all-read', function (e) {
+            // 3. Mark all notifications as read (works for both #mark-all-read and .mark-all-read-btn)
+            $(document).on('click', '#mark-all-read, .mark-all-read-btn', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
 
                 $.ajax({
-                    url: '/notifications/read-all/',
+                    url: "{% url 'mark_all_as_read' %}",
                     type: 'POST',
                     headers: { 'X-CSRFToken': csrftoken },
                     success: function (response) {
                         if (response.success) {
                             $('.unread-notification').removeClass('unread-notification');
-                            $('.header-notification > a .badge').remove();
-                            $('#mark-all-read').hide();
+                            $('#bell-notification-menu > a .badge').remove();
+                            $('#mark-all-read, .mark-all-read-btn').hide();
                             $('#notification-label').hide();
                         }
                     }
                 });
             });
         });
-    </script>
+    </script> 
 
 </body>
 

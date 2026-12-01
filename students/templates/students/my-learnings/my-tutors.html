@@ -31,7 +31,7 @@
                                     <div class="card-block">
                                         <div class="container-fluid">
                                             <!-- Search and Filter -->
-                                            {% comment %} <div class="card border-0 shadow-sm mb-4">
+                                            <div class="card border-0 shadow-sm mb-4">
                                                 <div class="card-body">
                                                     <form method="GET" class="row g-3 align-items-end">
 
@@ -57,7 +57,7 @@
 
                                                     </form>
                                                 </div>
-                                            </div> {% endcomment %}
+                                            </div> 
 
                                             <!-- Students Table -->
                                             <div class="card border-0 shadow-sm">
@@ -72,36 +72,44 @@
                                                                 <thead>
                                                                     <tr>
                                                                         <th>S.N.</th>
-                                                                        <th>
-                                                                        Tutors
-                                                                        </th>
+                                                                        <th>Tutors</th>
                                                                         <th>Subjects</th>
                                                                         <th class="text-center">Action</th>
                                                                     </tr>
                                                                 </thead>
                                                                 <tbody>
-                                                                    {% for tutor in tutors %}                                                    
+                                                                    {% for item in tutors_list %}
+                                                                    {% with tutor=item.tutor %}                                                    
                                                                     <tr>
                                                                         <td class="align-middle">{{forloop.counter }}</td>
                                                                         <td class="align-middle">
                                                                             <div class="d-inline-block align-middle">
-                                                                                <img src="{{ tutor.profile_picture.url }}" alt="user image"
+                                                                                <img src="{{ tutor.profile_picture.url }}" alt="{{ tutor.full_name }}"
                                                                                     class="img-radius img-40 align-top m-r-15">
                                                                                 <div class="d-inline-block">
                                                                                     <h6>{{ tutor.full_name }}</h6>
+                                                                                    {% if tutor.phone %}
+                                                                                    <p><strong>Phone:</strong> {{ tutor.phone }}</p>
+                                                                                    {% endif %}
                                                                                 </div>
                                                                             </div>
                                                                         </td>
                                                                         <td class="align-middle">
                                                                             <ul>
-                                                                                {% for teaching in tutor.teaching_subjects.student_requests.all %}
-                                                                                    {% if teaching.is_active %}
-                                                                                        <li>
-                                                                                            {{ teaching.grade_subject.grade }} - {{ teaching.grade_subject.subject }}
-                                                                                        </li>
-                                                                                    {% endif %}
+                                                                                {% for req in item.requests %}
+
+
+                                                                                    <div class="subject-slot-item">
+                                                                                        <p>
+                                                                                            {{ req.tutor_teaching.grade_subject }}
+                                                                                            <span>({{ req.get_status_display }})</span>
+                                                                                        </p>
+
+                                                                                    </div>  
+
                                                                                 {% empty %}
-                                                                                    <li>No subjects listed.</li>
+                                                                                    <li>No requested subjects listed.</li>
+                                                                                    
                                                                                 {% endfor %}
                                                                             </ul>
                                                                         </td>
@@ -113,8 +121,10 @@
                                                                             </a>
                                                                         </td>
                                                                     </tr>
+                                                                    {% endwith %}
                                                                     {% empty %}
                                                                         <p>No tutors found.</p>
+                                                                        
                                                                     {% endfor %}
                                                                 
                                                                 </tbody>
@@ -143,6 +153,63 @@
                                                     {% endif %}
                                                 </div>
                                             </div>
+
+                                            
+{% comment %} 
+                                            <h2>My Tutors</h2>
+
+                                            {% if tutors_list %}
+                                                <div class="tutor-list">
+                                                    {% for item in tutors_list %}
+                                                        {% with tutor=item.tutor %}
+                                                            <div class="tutor-card">
+                                                                <!-- Tutor Profile Header (Shown Once Per Tutor) -->
+                                                                <div class="tutor-header">
+                                                                    {% if tutor.profile_picture %}
+                                                                        <img src="{{ tutor.profile_picture.url }}" alt="{{ tutor.full_name }}" width="80" height="80">
+                                                                    {% endif %}
+                                                                    <h3>{{ tutor.full_name }}</h3>
+                                                                    {% if tutor.phone %}
+                                                                        <p><strong>Phone:</strong> {{ tutor.phone }}</p>
+                                                                    {% endif %}
+                                                                </div>
+
+                                                                <!-- All Grades, Subjects & Selected Slots for This Tutor -->
+                                                                <div class="tutor-subjects">
+                                                                    <h4>Enrolled Subjects &amp; Slots</h4>
+                                                                    {% for req in item.requests %}
+                                                                        <div class="subject-slot-item">
+                                                                            <p>
+                                                                                <strong>Grade &amp; Subject:</strong> {{ req.tutor_teaching.grade_subject }}
+                                                                                <span>({{ req.get_status_display }})</span>
+                                                                            </p>
+
+                                                                            <p>
+                                                                                <strong>Fee:</strong> NPR {{ req.tutor_teaching.fee }} / {{ req.tutor_teaching.get_fee_type_display }}
+                                                                                | <strong>Duration:</strong> {{ req.requested_duration }} {{ req.requested_duration_unit }}
+                                                                            </p>
+
+                                                                            {% if req.availability %}
+                                                                                <p>
+                                                                                    <strong>Selected Slot:</strong>
+                                                                                    {{ req.availability.start_time|time:"g:i A" }} - {{ req.availability.end_time|time:"g:i A" }}
+                                                                                </p>
+                                                                            {% else %}
+                                                                                <p><strong>Selected Slot:</strong> Not specified</p>
+                                                                            {% endif %}
+                                                                        </div>      
+                                                                    {% endfor %}
+                                                                </div>
+                                                            </div>
+                                                        {% endwith %}
+                                                    {% endfor %}
+                                                </div>
+                                            {% else %}
+                                                <p>You don't have any accepted, in-progress, or completed tutors yet.</p>
+                                            {% endif %}  {% endcomment %}
+
+
+
 
                                         </div>
 

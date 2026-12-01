@@ -874,15 +874,15 @@ def tutor_requests(request):
 
 def my_tutors(request):
     student = request.user.student_profile
-    # tutors = TutorProfile.objects.filter(
-    #     teaching_subjects__student_requests__student=student,
-    #     teaching_subjects__student_requests__status__in=[
-    #         'accepted',
-    #         'in_progress',
-    #         'completed'
-    #     ],
-    #     verification_status=TutorProfile.VerificationStatus.VERIFIED
-    # ).distinct()
+    tutors = TutorProfile.objects.filter(
+        teaching_subjects__student_requests__student=student,
+        teaching_subjects__student_requests__status__in=[
+            'accepted',
+            'in_progress',
+            'completed'
+        ],
+        verification_status=TutorProfile.VerificationStatus.VERIFIED
+    ).distinct()
     
    
     ALLOWED_STATUSES = ['accepted', 'in_progress', 'completed']
@@ -938,12 +938,43 @@ def my_tutors(request):
         .distinct()
     )
 
+    active_statuses = ['accepted', 'in_progress', 'completed']
 
-    paginator = Paginator(tutors, 5)
+    tutor_requests = (
+        TutorRequest.objects
+        .filter(
+            student=request.user.student_profile,
+            status__in=active_statuses
+        )
+        .select_related(
+            'tutor_teaching__tutor',
+            'tutor_teaching__grade_subject',
+            'availability'
+        )
+        .order_by('tutor_teaching__tutor__id', '-updated_at')
+    )
+
+    # Group requests under each unique tutor
+    grouped_tutors = {}
+    for req in tutor_requests:
+        tutor = req.tutor_teaching.tutor
+        if tutor.id not in grouped_tutors:
+            grouped_tutors[tutor.id] = {
+                'tutor': tutor,
+                'requests': []
+            }
+        grouped_tutors[tutor.id]['requests'].append(req)
+
+    
+    tutors_list=list(grouped_tutors.values())
+    
+    paginator = Paginator(tutor_requests, 5)
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
     context={
-            "tutors":page_obj,
+            "tutor_requests":page_obj,
+            'tutors_list': tutors_list,
+            'tutors': tutors,
         }
     return render(
         request,

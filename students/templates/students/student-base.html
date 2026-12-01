@@ -382,7 +382,7 @@
     <!-- Scripts for progress bar and button-->
     <script src="{% static 'assets/students/js/progress-section.js' %}"></script>
     <!-- Scripts for choose profile button-->
-    <script src="{% static 'assets/js/profile/profile.js' %}"></script>
+    {% comment %} <script src="{% static 'assets/js/profile/profile.js' %}"></script> {% endcomment %}
     
     <!--Extra JS-->
     {% block extra_js %}
@@ -400,7 +400,7 @@
     {% block location_map %}
     {% endblock %}
 
-        <!--Notifications-->
+    <!--Notifications-->
     <script>
         $(document).ready(function () {
             
@@ -435,8 +435,6 @@
                     type: 'GET',
                     cache: false, // Prevents browser from caching GET JSON responses
                     success: function (data) {
-                        console.log("Fetched notifications:", data);
-
                         const bellLink = $('#bell-notification-menu > a');
                         const dropdown = $('#bell-notification-menu .show-notification');
                         const headerLi = $('#notification-header');

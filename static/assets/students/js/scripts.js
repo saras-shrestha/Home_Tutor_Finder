@@ -9,7 +9,6 @@ document.addEventListener("DOMContentLoaded", function () {
     choosePhoto.addEventListener('click', function () {
         profileInput.click();
     });
-
      /* Certificate */
 
     const certificateInput = document.getElementById("certificate");
@@ -19,9 +18,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // Choose certificate
-    chooseCertificate.addEventListener("click", function () {
-        certificateInput.click();
-    });
+    if (chooseCertificate && certificateInput && certificatePreview && removeCertificate) {
+        chooseCertificate.addEventListener("click", function () {
+            certificateInput.click();
+        });
+    }
 
       /* CV */
 
@@ -32,9 +33,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // Choose certificate
-    chooseCV.addEventListener("click", function () {
-        cvInput.click();
-    });
+    if (chooseCV && cvInput && cvPreview && removeCV) {
+        chooseCV.addEventListener("click", function () {
+            cvInput.click();
+        });
+    }
 
 
    /* Profile picture preview */

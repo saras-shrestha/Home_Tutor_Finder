@@ -24,9 +24,12 @@ urlpatterns = [
     # my_learnings
     path('my-tutors/', views.my_tutors, name='my_tutors'),
     path('my-tutor/<int:id>/details/', views.my_tutor_details, name='my_tutor_details'),
+    path('my-reviews/', views.my_reviews, name='my_reviews'),
+    
 
     # my_profile
-    path('my-student-profile/', views.my_student_profile, name='my_student_profile'),    
+    path('my-student-profile/', views.my_student_profile, name='my_student_profile'), 
+       
 ]
 
 if settings.DEBUG:

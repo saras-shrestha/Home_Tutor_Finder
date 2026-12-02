@@ -1034,6 +1034,37 @@ def my_tutor_details(request, id):
             'students/my-learnings/my-tutor-details.html', context
         )
 
+
+def my_reviews(request):
+    student = request.user.student_profile
+    reviews = (
+        TutorReview.objects
+        .filter(student=student)
+        .select_related(
+            'tutor_teaching__tutor',
+            'tutor_teaching__grade_subject'
+        )
+        .order_by('-created_at')
+    )
+
+    review_count = reviews.count()
+    print('-----------------')
+    print("review_count:", review_count)
+    paginator = Paginator(reviews, 5)
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+    
+    context = {
+        "reviews": page_obj,
+        "review_count": review_count,
+    }
+    return render(
+        request,
+        'students/my-learnings/my-reviews.html',
+        context
+    )
+
+
 def my_student_profile(request):
     student = request.user.student_profile
 

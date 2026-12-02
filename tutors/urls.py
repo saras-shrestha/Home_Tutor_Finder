@@ -28,7 +28,6 @@ urlpatterns = [
     path('teaching/<int:start_request_id>/start/', views.start_teaching, name='start_teaching'),
     path('teaching/<int:complete_request_id>/complete/', views.complete_teaching, name='complete_teaching'),
 
-
     # manage teaching fees
     path('fees-management/', views.teaching_fees, name='teaching_fees'),
     path('grade-subjects/<int:grade_id>/', views.get_subjects, name='get_subjects'),

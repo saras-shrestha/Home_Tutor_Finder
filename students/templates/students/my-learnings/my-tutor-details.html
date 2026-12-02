@@ -140,163 +140,84 @@
                                                             </div>  
 
                                                         </section> 
-                                                        
-                                                        <!-- Uploaded Documents -->
-                                                        <section class="section">
-                                                            <div class="section-title">Uploaded Documents</div>
-
-                                                            <div class="setting-row">
-                                                                
-                                                                <div class="col-12 border rounded p-3 mb-3
-                                                                            d-flex justify-content-between
-                                                                            align-items-center gap-3">
-                                                                    <div>
-                                                                        <div class="fw-semibold">
-                                                                            Professional Certificate
-                                                                        </div>
-                                                                        <small class="text-muted">
-                                                                            Uploaded certificate
-                                                                        </small>
-                                                                    </div>
-
-                                                                    {% if tutor.certificate %}
-                                                                        <a href="{{ tutor.certificate.url }}"
-                                                                        target="_blank"
-                                                                        rel="noopener"
-                                                                        class="btn btn-sm btn-outline-primary">
-                                                                            View
-                                                                        </a>
-                                                                    {% else %}
-                                                                        <span class="text-muted small">
-                                                                            Not uploaded
-                                                                        </span>
-                                                                    {% endif %}
-                                                                </div>
-
-                                                                <div class="col-12 border rounded p-3
-                                                                            d-flex justify-content-between
-                                                                            align-items-center gap-3">
-                                                                    <div>
-                                                                        <div class="fw-semibold">CV / Resume</div>
-                                                                        <small class="text-muted">
-                                                                            Tutor experience document
-                                                                        </small>
-                                                                    </div>
-
-                                                                    {% if tutor.cv %}
-                                                                        <a href="{{ tutor.cv.url }}"
-                                                                        target="_blank"
-                                                                        rel="noopener"
-                                                                        class="btn btn-sm btn-outline-primary">
-                                                                            View
-                                                                        </a>
-                                                                    {% else %}
-                                                                        <span class="text-muted small">
-                                                                            Not uploaded
-                                                                        </span>
-                                                                    {% endif %}
-                                                                </div>
-                                                                                                               
-                                                            </div>
-
-                                                        </section> 
 
                                                     </main>
                                                     
                                                 </div>
                                             </div>
                                             <!--Requested Subject Informations Start-->
-                                            <!--dnf-->
-      
-
-
+                                            
                                             <hr>
 
                                             <!-- Section 1: Student's Enrolled Classes (Accepted, In Progress, Completed) -->
                                             <h3>Your Classes with Mr. {{ tutor.full_name }}</h3>
                                             {% for booking in student_bookings %}
-                                            <div class="booking-item">
-                                                <p>
-                                                <strong>Grade & Subject:</strong> {{ booking.tutor_teaching.grade_subject }} 
-                                                <span class="badge">{{ booking.get_status_display }}</span>
-                                                </p>
-                                                <p>
-                                                <strong>Fee:</strong> NPR {{ booking.tutor_teaching.fee }} ({{ booking.tutor_teaching.get_fee_type_display }}) | 
-                                                <strong>Duration:</strong> {{ booking.requested_duration }} {{ booking.requested_duration_unit }}
-                                                </p>
-                                                <p>
-                                                <strong>Booked Study Timeslot:</strong>
-                                                {% if booking.availability %}
-                                                    {{ booking.availability.start_time|time:"h:i A" }} - {{ booking.availability.end_time|time:"h:i A" }}
-                                                {% else %}
-                                                    Flexible / Not Set
-                                                {% endif %}
-                                                </p>
+                                            
+                                            <div class="profile-card">
+
+                                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                                    <h6 class="fw-bold mb-0">Status</h6>
+                                                    {% if booking.status == "in_progress" %}
+                                                        <span class="badge bg-success">In Progress</span>
+                                                    {% elif booking.status == "rejected" %}
+                                                        <span class="badge bg-danger">Rejected</span>
+                                                    {% elif booking.status == "accepted" %}
+                                                        <span class="badge bg-success">Accepted</span>
+                                                    {% elif booking.status == "cancelled" %}
+                                                        <span class="badge bg-danger">Cancelled</span>
+                                                    {% elif booking.status == "completed" %}
+                                                        <span class="badge bg-danger">Completed</span>
+                                                    {% else %}
+                                                        <span class="badge bg-warning text-dark">Pending</span>
+                                                    {% endif %}
+                                                </div>
+
+                                                <hr>
+
+                                                <div class="mb-3">
+                                                    <p>
+                                                        {{ booking.tutor_teaching.grade_subject.grade.name }} - {{ booking.tutor_teaching.grade_subject.subject.name }}
+                                                    <p>
+
+                                                    <p>
+                                                        <strong>Your Requested Message to Mr. {{ booking.tutor_teaching.tutor.full_name }}:</strong>
+                                                        <textarea class="form-control" rows="3" disabled>{{ booking.message }}</textarea>
+                                                    </p>
+
+                                                    <p>
+                                                        Fee: Rs. {{ booking.tutor_teaching.fee }}
+                                                        / {{ booking.tutor_teaching.get_fee_type_display }}
+                                                    </p>
+
+                                                    <p>
+                                                        <strong>Duration:</strong> {{ booking.requested_duration }} {{ booking.requested_duration_unit }}
+                                                    </p>
+                                                    <p>
+                                                    <strong>Booked Study Timeslot:</strong>
+                                                    {% if booking.availability %}
+                                                        {{ booking.availability.start_time|time:"h:i A" }} - {{ booking.availability.end_time|time:"h:i A" }}
+                                                    {% else %}
+                                                        Flexible / Not Set
+                                                    {% endif %}
+                                                    </p>
+                                                    
+
+                                                    <p>
+                                                        <strong>Request Date:</strong>
+                                                        {{ booking.created_at|date:"M d, Y" }}
+                                                    </p>
+
+                                                    <p>
+                                                        <strong>Accepted Date:</strong>
+                                                        {{ booking.responded_at|date:"M d, Y" }}
+                                                    </p>
+                                                </div>
                                             </div>
                                             {% endfor %}
 
                                             <hr>
 
-                                            <!--cvmm-->
 
-
-
-                                            <div class="profile-card">
-                                                <h5>Requested Information</h5>                                                                                                       
-                                                <hr> 
-                                                {% for req in active_requests %}
-                                                    <div class="profile-card">
-
-                                                        <div class="d-flex justify-content-between align-items-center mb-4">
-                                                            <h6 class="fw-bold mb-0">Status</h6>
-                                                            {% if req.status == "in_progress" %}
-                                                                <span class="badge bg-success">In Progress</span>
-                                                            {% elif req.verification_status == "rejected" %}
-                                                                <span class="badge bg-danger">Rejected</span>
-                                                            {% elif req.verification_status == "accepted" %}
-                                                                <span class="badge bg-success">Accepted</span>
-                                                            {% elif req.verification_status == "cancelled" %}
-                                                                <span class="badge bg-danger">Cancelled</span>
-                                                            {% elif req.verification_status == "completed" %}
-                                                                <span class="badge bg-danger">Completed</span>
-                                                            {% else %}
-                                                                <span class="badge bg-warning text-dark">Pending</span>
-                                                            {% endif %}
-                                                        </div>
-
-                                                        <hr>
-
-                                                        <div class="mb-3">
-                                                            <p>
-                                                                Subject: {{ req.tutor_teaching.grade_subject.subject.name }}
-                                                            <p>
-
-                                                            <p>
-                                                                Grade: {{ req.tutor_teaching.grade_subject.grade.name }}
-                                                            </p>
-
-                                                            <p>
-                                                                Fee: Rs. {{ req.tutor_teaching.fee }}
-                                                                / {{ req.tutor_teaching.get_fee_type_display }}
-                                                            </p>
-                                                            <p>
-                                                                <strong>Message:</strong>
-                                                                {{ req.message }}
-                                                            </p>
-
-                                                            <p>
-                                                                <strong>Request Date:</strong>
-                                                                {{ req.created_at|date:"M d, Y" }}
-                                                            </p>
-
-                                                            <p>
-                                                                <strong>Accepted Date:</strong>
-                                                                {{ req.responded_at|date:"M d, Y" }}
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                {% endfor %}  
-                                            </div>
                                             <!--Requested Subject information Ends-->   
                                         </div>                                           
 

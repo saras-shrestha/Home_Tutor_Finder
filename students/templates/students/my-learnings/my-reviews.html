@@ -1,0 +1,315 @@
+{% extends 'students/student-base.html' %}
+{% load static %}
+{% block content %}
+    <style>
+        .request-summary {
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 18px;
+            background: #fff;
+            height: 100%;
+        }
+
+        .request-summary h3 {
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .request-card {
+            background: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: 0.2s ease;
+        }
+
+        .request-card:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .tutor-avatar {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-accepted {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .status-cancelled {
+            background: #e2e3e5;
+            color: #41464b;
+        }
+
+        .status-completed {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .filter-btn {
+            border: 1px solid #dee2e6;
+            background: #fff;
+            color: #495057;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .filter-btn.active {
+            background: #0d6efd;
+            color: #fff;
+            border-color: #0d6efd;
+        }
+
+        .request-message {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 14px;
+            color: #495057;
+        }
+        .review-message {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 14px;
+            color: #495057;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            background: #fff;
+            border: 1px dashed #dee2e6;
+            border-radius: 12px;
+        }
+
+       // Tutor rating
+       .star-rating {
+            display: inline-flex;
+            gap: 6px;
+        }
+
+        .star-rating input {
+            display: none;
+        }
+
+        .star-rating label {
+            font-size: 2rem;
+            color: #d1d5db;
+            cursor: pointer;
+        }
+
+        /* 1. Turn all stars gold when hovered or when any star is checked */
+        .star-rating:has(input:checked) label,
+        .star-rating:hover label {
+            color: #f59e0b;
+        }
+
+        /* 2. Turn stars AFTER the checked star's own label (+ label) back to gray */
+        .star-rating input:checked + label ~ label,
+        .star-rating label:hover ~ label {
+            color: #d1d5db;
+        }
+    </style>
+    
+    <div class="pcoded-content">
+        <div class="pcoded-inner-content">
+            <!-- Main-body start -->
+
+            <div class="main-body">
+                <div class="page-wrapper">
+                    <!-- Page-body start -->
+
+                    <div class="page-body">
+                        <div class="row">
+                            <!--first row-->                            
+                            <!-- Student Pending requests starts -->
+                            <div class="col-12">
+                                <div class="card table-card">
+                                    <div class="card-header">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-9"><h3>My Reviews</h3></div>
+                                            <div class="col-md-3 text-right">
+                                                <strong class="badge badge-primary ml-1">{{review_count}}</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-block">
+                                        <div class="container-fluid py-4">
+
+
+                                            <!-- Main Content -->
+                                            <div class="border-0 shadow-sm mb-0">
+                                                {% if messages %}
+                                                    {% for message in messages %}
+                                                        <div class="alert alert-{{ message.tags }}">
+                                                            {{ message }}
+                                                        </div>
+                                                    {% endfor %}
+                                                {% endif %}
+
+
+                                                <!-- Review list starts -->
+                                                <div>
+
+                                                    {% for review in reviews %}
+
+                                                    <div class="request-card">
+
+                                                        <!-- Tutor information -->
+                                                        <div class="d-flex justify-content-between align-items-start flex-wrap">
+
+                                                            <div class="d-flex align-items-center mb-3">
+
+                                                                {% if review.tutor_teaching.tutor.profile_picture %}
+                                                                    <img
+                                                                        src="{{ review.tutor_teaching.tutor.profile_picture.url }}"
+                                                                        class="tutor-avatar mr-3"
+                                                                        alt="Tutor profile">
+                                                                {% else %}
+                                                                    <div class="tutor-avatar bg-light d-flex align-items-center justify-content-center mr-3">
+                                                                        <i class="fas fa-user text-secondary"></i>
+                                                                    </div>
+                                                                {% endif %}
+
+                                                                <div>
+                                                                    <h6 class="font-weight-bold mb-1">
+                                                                        {{ review.tutor_teaching.tutor.full_name }}
+                                                                    </h6>
+
+                                                                    <small class="text-muted">
+                                                                        Grade {{ review.tutor_teaching.grade_subject.grade }}
+                                                                        &nbsp;·&nbsp;
+                                                                        {{ review.tutor_teaching.grade_subject.subject }}
+                                                                    </small>
+                                                                </div>
+
+                                                            </div>
+                                                        </div>
+
+
+                                                        <!-- Fee and date -->
+                                                        <div class="d-flex flex-wrap justify-content-between mb-3">
+
+                                                            <div>
+                                                                <small class="text-muted">Teaching fee</small>
+                                                                <p class="font-weight-bold mb-0">
+                                                                    NPR {{ review.tutor_teaching.fee }}
+                                                                    / {{ review.tutor_teaching.get_fee_type_display }}
+                                                                </p>
+                                                            </div>
+
+                                                            <div>
+                                                                <small class="text-muted">Review date: </small>
+                                                                <p class="mb-0">
+                                                                    {{ review.created_at|date:"M d, Y · h:i A" }}
+                                                                </p>
+                                                            </div>
+
+                                                        </div>
+                        
+                                                        <div class="review-message">                                                            
+                                                            <div class="row m-0">
+                                                                <div class="mb-2 col-12 w-100">
+                                                                    <h6 class="font-weight-bold mb-1 text-muted">Your Review</h4>
+                                                                </div>
+                                                                <div class="col-12 mb-3 w-100">                           
+                                                                    <textarea class="form-control" rows="2" disabled>{{ review.comment }}</textarea>
+                                                                </div>
+                                                                <div class="col-12">
+                                                                    <label for="rating" class="form-label m-0">
+                                                                        Rating
+                                                                    </label>
+                                                                    <div class="d-flex align-items-center gap-1 mt-0">
+                                                                        {% for i in "12345" %}
+                                                                            {% if forloop.counter <= review.rating %}
+                                                                                <span style="color: #f59e0b; font-size: 1.1rem;">★</span>
+                                                                            {% else %}
+                                                                                <span style="color: #d1d5db; font-size: 1.1rem;">★</span>
+                                                                            {% endif %}
+                                                                        {% endfor %}
+                                                                        <small class="text-muted ms-1">({{  review.rating }})</small>
+                                                                    </div>
+                                                                </div>
+                                                                
+                                                            </div>                                                               
+                                                        </div>
+
+                                                    </div>
+
+                                                    {% empty %}
+
+                                                    <div class="empty-state">
+                                                        <i class="fas fa-paper-plane fa-3x text-muted mb-3"></i>
+                                                        <h5>No reviews found</h5>
+                                                    </div>
+
+                                                    {% endfor %}
+
+                                                </div>
+                                                
+                                                <!-- Pagination -->
+                                                {% if reviews.paginator.num_pages > 1 %}
+                                                <div class="text-center m-r-20">                                                    
+                                                    <span>
+                                                        Pages:
+                                                        {% if reviews.has_previous %}
+                                                            <a href="?page={{ reviews.previous_page_number }}" class="ajax-page">Previous</a>
+                                                        {% endif %}
+                                                        {% for num in reviews.paginator.page_range %}
+                                                            <a href="?page={{ num }}" class="ajax-page">{{ num }}</a>
+                                                        {% endfor %}
+                                                        {% if reviews.has_next %}
+                                                            <a href="?page={{ reviews.next_page_number }}" class="ajax-page">Next</a>
+                                                        {% endif %}                                                    
+                                                    </span>
+                                                </div>
+                                                {% endif %}
+                                                <!-- Review list ends -->                  
+
+                                                
+                                            </div>
+
+
+                                            
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div> 
+                            <!--first row ends-->
+                                                                                  
+                        </div>
+                    </div>
+                    <!-- Page-body end -->
+                </div>
+                <div id="styleSelector"> </div>
+            </div>
+        </div>
+    </div>
+
+
+{% endblock content %}
+
